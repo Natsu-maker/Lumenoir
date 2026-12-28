@@ -29,14 +29,10 @@ jobs:
       - name: Install .NET Android workload
         run: dotnet workload install android --ignore-failed-sources
 
-      - name: Generate CI signing keystore
-        run: >
-          keytool -genkeypair -v
-          -keystore lumenoir.keystore
-          -alias lumenoir
-          -keyalg RSA -keysize 2048 -validity 10000
-          -storepass lumenoir123 -keypass lumenoir123
-          -dname "CN=Lumenoir CI, OU=Dev, O=Lumenoir, L=Nowhere, ST=NA, C=US"
+      - name: Restore signing keystore from secret
+        env:
+          KEYSTORE_B64: ${{ secrets.LUMENOIR_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > lumenoir.keystore
 
       - name: Restore
         run: dotnet restore Lumenoir.csproj

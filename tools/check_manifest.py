@@ -86,44 +86,28 @@ def check(apk_path):
         names = z.namelist()
         events = read_axml(z.read('AndroidManifest.xml'))
 
-        # Embedded assemblies: either loose under assemblies/ or stored in an ELF section
-        # named "assemblies" inside lib/<abi>/libxamarin-app.so (default on modern .NET Android).
+        print(f"APK: {apk_path} ({len(names)} entries)")
+
+        # Embedded assemblies: loose under assemblies/, OR packed in a dedicated
+        # lib/<abi>/libassembly-store.so (modern .NET Android default), OR ELF section in libxamarin-app.so.
         has_embedded = any(
             n.startswith('assemblies/') or n.endswith('assemblies.blob')
             for n in names
         ) or any(n.endswith('.dll') for n in names)
 
-        for n in names:
-            if n.startswith('lib/') and n.endswith('/libxamarin-app.so') and not has_embedded:
-                so = z.read(n)
-                if so[:4] != b'\x7fELF' or so[4] != 2:
-                    continue
-                e_shoff = struct.unpack_from('<Q', so, 40)[0]
-                e_shentsize = struct.unpack_from('<H', so, 58)[0]
-                e_shnum = struct.unpack_from('<H', so, 60)[0]
-                e_shstrndx = struct.unpack_from('<H', so, 62)[0]
-                if e_shnum == 0 or e_shoff + e_shnum * e_shentsize > len(so):
-                    continue
-                shstr_off = struct.unpack_from('<Q', so, e_shoff + e_shstrndx * e_shentsize + 24)[0]
-                for i in range(e_shnum):
-                    b = e_shoff + i * e_shentsize
-                    sh_name = struct.unpack_from('<I', so, b)[0]
-                    sh_size = struct.unpack_from('<Q', so, b + 32)[0]
-                    end = so.index(b'\x00', shstr_off + sh_name)
-                    sname = so[shstr_off + sh_name:end].decode('utf-8', errors='replace')
-                    print(f"    section {sname}: {sh_size / 1e6:.2f} MB")
-                    if 'assembl' in sname.lower() and sh_size > 1024 * 1024:
-                        print(f"Assembly store found: {n} section '{sname}' ({sh_size / 1e6:.1f} MB)")
-                        has_embedded = True
-                        break
-                if b'Lumenoir.dll' in so:
-                    print(f"  -> 'Lumenoir.dll' string present inside {n}")
-                    has_embedded = True
+        store_names = [n for n in names if n.endswith('/libassembly-store.so')]
+        app_so_names = [n for n in names if n.endswith('/libxamarin-app.so')]
 
-        print(f"APK: {apk_path}")
-        for info in z.infolist():
-            print(f"  entry {info.filename}: {info.file_size / 1e6:.2f} MB")
-        print(f"Entries: {len(names)}, embedded assemblies present: {has_embedded}")
+        if not has_embedded and store_names:
+            so = z.read(store_names[0])
+            print(f"  Found {store_names[0]} ({so.__len__() / 1e6:.2f} MB)")
+            if b'Lumenoir.dll' in so:
+                has_embedded = True
+                print("  Contains Lumenoir.dll in assembly store.")
+            else:
+                errors.append("libassembly-store.so present but Lumenoir.dll not found inside it.")
+
+        print(f"Embedded assemblies present: {has_embedded}")
         if not has_embedded:
             errors.append("No embedded .NET assemblies in APK (built as FastDev-only build).")
 
