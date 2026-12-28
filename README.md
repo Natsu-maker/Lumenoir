@@ -31,7 +31,7 @@ dotnet build -c Release
 dotnet build -c Release -t:PackageForAndroid -p:AndroidPackageFormat=apk
 ```
 
-The APK will be in `bin/Release/net8.0-android/`.
+The APK will be in `bin/Release/net10.0-android/`.
 
 ## Build (GitHub Actions)
 
