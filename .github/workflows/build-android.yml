@@ -40,18 +40,9 @@ jobs:
           -p:AndroidPackageFormat=apk
           -p:AcceptAndroidSdkLicenses=true
 
-      - name: Locate APK
-        id: locate
-        run: |
-          APK=$(find . -name "*-Signed.apk" -o -name "*.apk" | head -n 1)
-          echo "apk=$APK" >> "$GITHUB_OUTPUT"
-          echo "Found APK: $APK"
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Lumenoir-debug-apk
-          path: |
-            **/*-Signed.apk
-            **/*.apk
+          path: bin/Debug/net10.0-android/*-Signed.apk
           if-no-files-found: error

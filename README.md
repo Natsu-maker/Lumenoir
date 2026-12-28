@@ -23,15 +23,14 @@ Lumenoir/
 
 ## Build (local)
 
-Requires the .NET 8 SDK + Android workload:
+Requires the .NET 10 SDK + JDK 21 + Android workload:
 
 ```sh
 dotnet workload install android
-dotnet build -c Release
-dotnet build -c Release -t:PackageForAndroid -p:AndroidPackageFormat=apk
+dotnet build Lumenoir.csproj -c Debug -f net10.0-android -p:AndroidPackageFormat=apk
 ```
 
-The APK will be in `bin/Release/net10.0-android/`.
+The APK will be in `bin/Debug/net10.0-android/`.
 
 ## Build (GitHub Actions)
 
