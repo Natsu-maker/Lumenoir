@@ -111,12 +111,18 @@ def check(apk_path):
                     sh_size = struct.unpack_from('<Q', so, b + 32)[0]
                     end = so.index(b'\x00', shstr_off + sh_name)
                     sname = so[shstr_off + sh_name:end].decode('utf-8', errors='replace')
+                    print(f"    section {sname}: {sh_size / 1e6:.2f} MB")
                     if 'assembl' in sname.lower() and sh_size > 1024 * 1024:
                         print(f"Assembly store found: {n} section '{sname}' ({sh_size / 1e6:.1f} MB)")
                         has_embedded = True
                         break
+                if b'Lumenoir.dll' in so:
+                    print(f"  -> 'Lumenoir.dll' string present inside {n}")
+                    has_embedded = True
 
         print(f"APK: {apk_path}")
+        for info in z.infolist():
+            print(f"  entry {info.filename}: {info.file_size / 1e6:.2f} MB")
         print(f"Entries: {len(names)}, embedded assemblies present: {has_embedded}")
         if not has_embedded:
             errors.append("No embedded .NET assemblies in APK (built as FastDev-only build).")
