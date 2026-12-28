@@ -27,10 +27,12 @@ Requires the .NET 10 SDK + JDK 21 + Android workload:
 
 ```sh
 dotnet workload install android
-dotnet build Lumenoir.csproj -c Debug -f net10.0-android -p:AndroidPackageFormat=apk
+dotnet build Lumenoir.csproj -c Release -f net10.0-android -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true
 ```
 
-The APK will be in `bin/Debug/net10.0-android/`.
+The signed APK will be in `bin/Release/net10.0-android/`.
+
+> Note: a plain `dotnet build -c Debug` creates a FastDev APK without embedded `.dll` files — it won't open on its own. Always use Release (or pass `-p:EmbedAssembliesIntoApk=true`) for a sideloadable APK.
 
 ## Build (GitHub Actions)
 

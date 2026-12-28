@@ -8,7 +8,7 @@ on:
 
 jobs:
   android:
-    name: Android APK (Debug)
+    name: Android APK (self-contained)
     runs-on: ubuntu-latest
 
     steps:
@@ -29,20 +29,41 @@ jobs:
       - name: Install .NET Android workload
         run: dotnet workload install android --ignore-failed-sources
 
+      - name: Generate CI signing keystore
+        run: >
+          keytool -genkeypair -v
+          -keystore lumenoir.keystore
+          -alias lumenoir
+          -keyalg RSA -keysize 2048 -validity 10000
+          -storepass lumenoir123 -keypass lumenoir123
+          -dname "CN=Lumenoir CI, OU=Dev, O=Lumenoir, L=Nowhere, ST=NA, C=US"
+
       - name: Restore
         run: dotnet restore Lumenoir.csproj
 
-      - name: Build APK
+      - name: Build self-contained signed Release APK
         run: >
           dotnet build Lumenoir.csproj
-          -c Debug
+          -c Release
           -f net10.0-android
           -p:AndroidPackageFormat=apk
+          -p:EmbedAssembliesIntoApk=true
+          -p:RunAOTCompilation=false
+          -p:AndroidKeyStore=true
+          -p:AndroidSigningKeyStore=${{ github.workspace }}/lumenoir.keystore
+          -p:AndroidSigningKeyAlias=lumenoir
+          -p:AndroidSigningStorePass=lumenoir123
+          -p:AndroidSigningKeyPass=lumenoir123
           -p:AcceptAndroidSdkLicenses=true
+
+      - name: Verify APK is self-contained and launchable
+        run: |
+          ls -lh bin/Release/net10.0-android/*.apk
+          python3 tools/check_manifest.py bin/Release/net10.0-android/com.lumenoir.app-Signed.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lumenoir-debug-apk
-          path: bin/Debug/net10.0-android/*-Signed.apk
+          name: Lumenoir-android-apk
+          path: bin/Release/net10.0-android/com.lumenoir.app-Signed.apk
           if-no-files-found: error
