@@ -36,7 +36,9 @@ The signed APK will be in `bin/Release/net10.0-android/`.
 
 ## Build (GitHub Actions)
 
-Push to `main` or run the **Build Android** workflow manually. The workflow builds a debug APK and uploads it as an artifact.
+Push to `main` or run the **Build Android** workflow manually. The workflow builds a self-contained Release APK (arm64, embedded C# assemblies, signed), verifies the signature + embedded assembly store + launcher activity, and uploads it as the `Lumenoir-android-apk` artifact. Signing uses a repo secret keystore so new builds install over old ones.
+
+> If you previously installed an older debug/test Lumenoir APK, **uninstall it first** (its signing key changed).
 
 ## Make a game
 
