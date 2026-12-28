@@ -59,8 +59,8 @@ jobs:
 
       - name: Verify APK is signed, self-contained and launchable
         run: |
-          APK=bin/Release/net10.0-android/com.lumenoir.app-Signed.apk
-          ls -lh bin/Release/net10.0-android/*.apk
+          ls -lh bin/Release/net10.0-android/android-arm64/*.apk
+          APK=bin/Release/net10.0-android/android-arm64/com.lumenoir.app-Signed.apk
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           python3 tools/check_manifest.py "$APK"
@@ -69,5 +69,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Lumenoir-android-apk
-          path: bin/Release/net10.0-android/com.lumenoir.app-Signed.apk
+          path: bin/Release/net10.0-android/android-arm64/com.lumenoir.app-Signed.apk
           if-no-files-found: error
