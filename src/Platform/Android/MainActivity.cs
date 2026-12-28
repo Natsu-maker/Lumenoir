@@ -76,8 +76,8 @@ public class MainActivity : Activity
                     Text = "Lumenoir hit an error:\n\n" + ex,
                     TextSize = 12f
                 };
-                tv.SetTextColor(Android.Graphics.Color.Rgb(255, 180, 180));
-                tv.SetBackgroundColor(Android.Graphics.Color.Rgb(25, 18, 22));
+                tv.SetTextColor(global::Android.Graphics.Color.Rgb(255, 180, 180));
+                tv.SetBackgroundColor(global::Android.Graphics.Color.Rgb(25, 18, 22));
                 tv.SetPadding(24, 24, 24, 24);
 
                 if (_rootLayout == null)

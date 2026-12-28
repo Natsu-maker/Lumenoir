@@ -13,3 +13,5 @@ artifacts/
 *.aab
 *.keystore
 !/Assets/**
+__pycache__/
+*.pyc
