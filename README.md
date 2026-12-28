@@ -1,0 +1,61 @@
+# Lumenoir
+
+A lightweight, mobile-first **2D game engine** written in C# — inspired by the clarity of Godot's scene/node workflow, but built as its own thing.
+
+- **2D focused**: nodes, scenes, sprites, a simple game loop.
+- **C# scripting**: write your game logic in C#.
+- **Mobile first**: targets Android (APK) now, desktop later.
+- **Minimal by design**: small surface area, easy to read, easy to extend.
+- **AI-agent friendly**: the whole project is plain files (`.cs`, scenes/assets) in a repo — agents can edit code directly.
+
+## Project layout
+
+```
+Lumenoir/
+  Lumenoir.csproj        # Android app / engine host
+  src/
+    Engine/              # core engine (nodes, scene, renderer, input, time)
+    Game/                # your game code (edit this)
+    Platform/Android/    # Android entry activity
+  Assets/                # game assets
+  .github/workflows/     # CI builds (Android APK)
+```
+
+## Build (local)
+
+Requires the .NET 8 SDK + Android workload:
+
+```sh
+dotnet workload install android
+dotnet build -c Release
+dotnet build -c Release -t:PackageForAndroid -p:AndroidPackageFormat=apk
+```
+
+The APK will be in `bin/Release/net8.0-android/`.
+
+## Build (GitHub Actions)
+
+Push to `main` or run the **Build Android** workflow manually. The workflow builds a debug APK and uploads it as an artifact.
+
+## Make a game
+
+1. Open `src/Game/GameScene.cs` and add nodes / logic.
+2. Add assets to `Assets/` and reference them from your scene.
+3. Build & run on your device.
+
+## Core concepts (Godot-inspired, Lumenoir-native)
+
+- **Node** – base object in the tree.
+- **Node2D** – a node with position/rotation/scale.
+- **SpriteNode** – draws an image/shape.
+- **Scene** – a tree of nodes.
+- **SceneTree** – runs the loop: update → render.
+- **Signals** – plain C# events.
+
+## Status
+
+Early, minimal foundation. Android APK first; desktop export added later.
+
+## License
+
+MIT (see LICENSE).
