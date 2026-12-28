@@ -86,11 +86,35 @@ def check(apk_path):
         names = z.namelist()
         events = read_axml(z.read('AndroidManifest.xml'))
 
-        # Embedded assemblies (SDK stores them under assemblies/ or assemblies.blob)
+        # Embedded assemblies: either loose under assemblies/ or stored in an ELF section
+        # named "assemblies" inside lib/<abi>/libxamarin-app.so (default on modern .NET Android).
         has_embedded = any(
-            n.startswith('assemblies/') or 'assemblies' in n and n.endswith('.blob')
+            n.startswith('assemblies/') or n.endswith('assemblies.blob')
             for n in names
         ) or any(n.endswith('.dll') for n in names)
+
+        for n in names:
+            if n.startswith('lib/') and n.endswith('/libxamarin-app.so') and not has_embedded:
+                so = z.read(n)
+                if so[:4] != b'\x7fELF' or so[4] != 2:
+                    continue
+                e_shoff = struct.unpack_from('<Q', so, 40)[0]
+                e_shentsize = struct.unpack_from('<H', so, 58)[0]
+                e_shnum = struct.unpack_from('<H', so, 60)[0]
+                e_shstrndx = struct.unpack_from('<H', so, 62)[0]
+                if e_shnum == 0 or e_shoff + e_shnum * e_shentsize > len(so):
+                    continue
+                shstr_off = struct.unpack_from('<Q', so, e_shoff + e_shstrndx * e_shentsize + 24)[0]
+                for i in range(e_shnum):
+                    b = e_shoff + i * e_shentsize
+                    sh_name = struct.unpack_from('<I', so, b)[0]
+                    sh_size = struct.unpack_from('<Q', so, b + 32)[0]
+                    end = so.index(b'\x00', shstr_off + sh_name)
+                    sname = so[shstr_off + sh_name:end].decode('utf-8', errors='replace')
+                    if 'assembl' in sname.lower() and sh_size > 1024 * 1024:
+                        print(f"Assembly store found: {n} section '{sname}' ({sh_size / 1e6:.1f} MB)")
+                        has_embedded = True
+                        break
 
         print(f"APK: {apk_path}")
         print(f"Entries: {len(names)}, embedded assemblies present: {has_embedded}")
